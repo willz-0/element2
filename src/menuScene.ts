@@ -1,40 +1,67 @@
-import { Engine, Scene, Vector3, FreeCamera, HemisphericLight } from "@babylonjs/core";
-import { AdvancedDynamicTexture, Button, TextBlock } from "@babylonjs/gui";
+// src/menuScene.ts
+import { Scene, Engine, Color4, FreeCamera, Vector3 } from "@babylonjs/core";
+import {
+  AdvancedDynamicTexture,
+  Button,
+  TextBlock,
+} from "@babylonjs/gui";
 
-export default function createMenuScene(engine: Engine, startGame: () => void): Scene {
-    const scene = new Scene(engine);
+export default function createMenuScene(
+  engine: Engine,
+  onStartGame: () => void
+): Scene {
+  const scene = new Scene(engine);
 
-    // Camera so scene renders
-    const camera = new FreeCamera("menuCam", new Vector3(0, 5, -10), scene);
-    camera.setTarget(Vector3.Zero());
+  // Simple camera (required even though we just show UI)
+  const camera = new FreeCamera("menuCamera", new Vector3(0, 5, -10), scene);
+  camera.setTarget(Vector3.Zero());
 
-    // Light
-    new HemisphericLight("light", new Vector3(0, 1, 0), scene);
+  // Background colour
+  scene.clearColor = new Color4(0.07, 0.08, 0.17, 1); // dark blue-ish
 
-    // GUI
-    const ui = AdvancedDynamicTexture.CreateFullscreenUI("UI", true, scene);
+  // Fullscreen UI
+  const ui = AdvancedDynamicTexture.CreateFullscreenUI("UI", true, scene);
 
-    // Title text
-    const title = new TextBlock();
-    title.text = "BABYLON GAME MENU";
-    title.color = "white";
-    title.fontSize = 40;
-    title.top = "-150px";
-    ui.addControl(title);
+  // Title
+  const title = new TextBlock("title", "Babylon Game Menu");
+  title.color = "white";
+  title.fontSize = 60;
+  title.top = "-200px";
+  title.textHorizontalAlignment = TextBlock.HORIZONTAL_ALIGNMENT_CENTER;
+  ui.addControl(title);
 
-    // Start Button
-    const startBtn = Button.CreateSimpleButton("startBtn", "START GAME");
-    startBtn.width = "200px";
-    startBtn.height = "60px";
-    startBtn.color = "white";
-    startBtn.background = "green";
-    startBtn.top = "50px";
+  // Instructions
+  const instructions = new TextBlock(
+    "instructions",
+    "Use W A S D to move & Space to jump"
+  );
+  instructions.color = "white";
+  instructions.fontSize = 28;
+  instructions.top = "-120px";
+  instructions.textHorizontalAlignment = TextBlock.HORIZONTAL_ALIGNMENT_CENTER;
+  ui.addControl(instructions);
 
-    startBtn.onPointerUpObservable.add(() => {
-        startGame();
-    });
+  // Start Button
+  const startBtn = Button.CreateSimpleButton("startBtn", "Start Game");
+  startBtn.width = "220px";
+  startBtn.height = "70px";
+  startBtn.color = "white";
+  startBtn.fontSize = 28;
+  startBtn.background = "#d3544c";
+  startBtn.cornerRadius = 10;
+  startBtn.thickness = 0;
+  startBtn.top = "40px";
+  startBtn.textBlock!.fontWeight = "bold";
+  startBtn.horizontalAlignment = Button.HORIZONTAL_ALIGNMENT_CENTER;
 
-    ui.addControl(startBtn);
+  ui.addControl(startBtn);
 
-    return scene;
+  // Switch to player scene when clicked
+  startBtn.onPointerUpObservable.add(() => {
+    console.log("START BUTTON CLICKED");
+    ui.dispose();      // remove menu UI
+    onStartGame();     // callback goes to index.ts → createPlayerScene
+  });
+
+  return scene;
 }

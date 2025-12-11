@@ -1,46 +1,41 @@
 // src/index.ts
 import { Engine, Scene } from "@babylonjs/core";
-import createRunScene from "./createRunScene";
+import createMenuScene from "./menuScene";
+import createPlayerScene from "./createPlayerScene";
 
-// Get canvas & create engine (same as before)
 const canvas = document.getElementById("renderCanvas") as HTMLCanvasElement;
+if (!canvas) {
+  throw new Error("renderCanvas element not found in index.html");
+}
+
 const engine = new Engine(canvas, true);
-
-// Get HTML menu elements
-const menuOverlay = document.getElementById("menuOverlay") as HTMLDivElement;
-const startButton = document.getElementById("startButton") as HTMLButtonElement;
-
 let currentScene: Scene | null = null;
-let gameStarted = false;
 
-// Start the actual gameplay (Element 3 scene)
-function startGame() {
-  if (gameStarted) return; // prevent double-start
+// --- Start the MENU first ---
+async function startMenu() {
+  const menuScene = createMenuScene(engine, async () => {
+    console.log("START GAME CLICKED → LOADING PLAYER SCENE...");
 
-  gameStarted = true;
-  currentScene = createRunScene(engine);
+    const playerScene = await createPlayerScene(engine);
+    console.log("PLAYER SCENE LOADED");
 
-  // Hide the menu
-  if (menuOverlay) {
-    menuOverlay.style.display = "none";
-  }
-}
-
-// When user clicks "Start Game", start the game
-if (startButton) {
-  startButton.addEventListener("click", () => {
-    startGame();
+    currentScene = playerScene;
   });
+
+  currentScene = menuScene;
+  console.log("MENU LOADED");
 }
 
-// Render loop: only render after game has started
+startMenu();
+
+// --- Render loop ---
 engine.runRenderLoop(() => {
-  if (gameStarted && currentScene) {
+  if (currentScene) {
     currentScene.render();
   }
 });
 
-// Handle window resize
+// --- Resize handling ---
 window.addEventListener("resize", () => {
   engine.resize();
 });

@@ -15,7 +15,7 @@ export default function createStartScene(engine: Engine): Scene {
     const scene = new Scene(engine);
 
     // --- LIGHT ---
-    const light = new HemisphericLight("light", new Vector3(0, 1, 0), scene);
+    new HemisphericLight("light", new Vector3(0, 1, 0), scene);
 
     // --- CAMERA ---
     const camera = new ArcRotateCamera(
